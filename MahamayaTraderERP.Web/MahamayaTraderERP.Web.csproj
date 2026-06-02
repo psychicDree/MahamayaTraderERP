@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MahamayaTraderERP.Application\MahamayaTraderERP.Application.csproj" />
+    <ProjectReference Include="..\MahamayaTraderERP.Infrastructure\MahamayaTraderERP.Infrastructure.csproj" />
+    <ProjectReference Include="..\MahamayaTraderERP.Persistence\MahamayaTraderERP.Persistence.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MudBlazor" Version="9.5.0" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,92 @@
+@page "/login"
+@layout BlankLayout
+@using MahamayaTraderERP.Desktop.Services
+@using MahamayaTraderERP.Domain.Common
+@inject DesktopAuthService Auth
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in · Mahamaya Trader ERP</PageTitle>
+
+<MudPaper Elevation="4" Class="pa-8" Style="width: 400px; max-width: 92vw;">
+    <div class="d-flex flex-column align-center mb-6">
+        <MudIcon Icon="@Icons.Material.Filled.Storefront" Color="Color.Primary" Size="Size.Large" />
+        <MudText Typo="Typo.h5" Class="mt-2">Mahamaya Trader ERP</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Sign in to your account</MudText>
+    </div>
+
+    <MudForm @ref="_form">
+        <MudTextField @bind-Value="_email" Label="Email" InputType="InputType.Email"
+                      Required="true" RequiredError="Email is required"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Email"
+                      Immediate="true" Class="mb-3" />
+
+        <MudTextField @bind-Value="_password" Label="Password"
+                      InputType="@(_showPassword ? InputType.Text : InputType.Password)"
+                      Required="true" RequiredError="Password is required"
+                      Adornment="Adornment.End"
+                      AdornmentIcon="@(_showPassword ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                      OnAdornmentClick="@(() => _showPassword = !_showPassword)"
+                      AdornmentAriaLabel="Toggle password visibility"
+                      OnKeyUp="OnKeyUp" Class="mb-2" />
+
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Dense="true" Class="my-3">@_error</MudAlert>
+        }
+
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                   Class="mt-4" OnClick="SubmitAsync" Disabled="_loading">
+            @if (_loading)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                <span>Signing in…</span>
+            }
+            else
+            {
+                <span>Sign in</span>
+            }
+        </MudButton>
+    </MudForm>
+</MudPaper>
+
+@code {
+    private MudForm _form = null!;
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private bool _showPassword;
+    private bool _loading;
+    private string? _error;
+
+    private async Task OnKeyUp(KeyboardEventArgs args)
+    {
+        if (args.Key is "Enter")
+        {
+            await SubmitAsync();
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        await _form.Validate();
+        if (!_form.IsValid)
+        {
+            return;
+        }
+
+        _loading = true;
+        _error = null;
+
+        Result result = await Auth.LoginAsync(_email, _password);
+
+        _loading = false;
+
+        if (result.IsSuccess)
+        {
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            _error = result.Error;
+        }
+    }
+}

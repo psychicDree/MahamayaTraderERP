@@ -1,0 +1,93 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@using MahamayaTraderERP.Offline.Sync
+@using MahamayaTraderERP.Desktop.Services
+@inject ISyncEngine SyncEngine
+@inject SyncScheduler SyncScheduler
+@inject DesktopAuthService Auth
+@inject NavigationManager Navigation
+
+<MudThemeProvider Theme="_theme" @bind-IsDarkMode="_isDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                       OnClick="@(() => _drawerOpen = !_drawerOpen)" />
+        <MudText Typo="Typo.h6" Class="ml-2">Mahamaya Trader ERP</MudText>
+        <MudSpacer />
+
+        <MudChip T="string" Size="Size.Small" Color="@StatusColor" Variant="Variant.Filled"
+                 Icon="@StatusIcon" Class="mr-2">@SyncEngine.Status</MudChip>
+
+        <MudTooltip Text="Synchronize now">
+            <MudIconButton Icon="@Icons.Material.Filled.Sync" Color="Color.Inherit"
+                           OnClick="SyncNowAsync" />
+        </MudTooltip>
+        <MudTooltip Text="Toggle theme">
+            <MudIconButton Color="Color.Inherit"
+                           Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+                           OnClick="@(() => _isDarkMode = !_isDarkMode)" />
+        </MudTooltip>
+
+        <MudMenu Icon="@Icons.Material.Filled.AccountCircle" Color="Color.Inherit" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+            <div class="px-4 py-2">
+                <MudText Typo="Typo.body1">@Auth.FullName</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@Auth.Email</MudText>
+            </div>
+            <MudDivider />
+            <MudMenuItem Icon="@Icons.Material.Filled.Logout" OnClick="LogoutAsync">Sign out</MudMenuItem>
+        </MudMenu>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_drawerOpen" Elevation="2" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Mini" OpenMiniOnHover="true">
+        <MudNavMenu>
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">Dashboard</MudNavLink>
+            <MudNavLink Href="/products" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Inventory2">Products</MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _drawerOpen = true;
+    private bool _isDarkMode;
+    private readonly MudTheme _theme = new();
+
+    private Color StatusColor => SyncEngine.Status switch
+    {
+        SyncStatus.Online => Color.Success,
+        SyncStatus.Synchronizing => Color.Info,
+        SyncStatus.SyncFailed => Color.Error,
+        _ => Color.Default
+    };
+
+    private string StatusIcon => SyncEngine.Status switch
+    {
+        SyncStatus.Online => Icons.Material.Filled.CloudDone,
+        SyncStatus.Synchronizing => Icons.Material.Filled.CloudSync,
+        SyncStatus.SyncFailed => Icons.Material.Filled.CloudOff,
+        _ => Icons.Material.Filled.CloudQueue
+    };
+
+    protected override void OnInitialized() => SyncEngine.StatusChanged += OnStatusChanged;
+
+    private void OnStatusChanged(SyncStatus status) => InvokeAsync(StateHasChanged);
+
+    private async Task SyncNowAsync() => await SyncScheduler.TriggerAsync();
+
+    private async Task LogoutAsync()
+    {
+        await Auth.LogoutAsync();
+        Navigation.NavigateTo("/login");
+    }
+
+    public void Dispose() => SyncEngine.StatusChanged -= OnStatusChanged;
+}

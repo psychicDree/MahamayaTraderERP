@@ -1,0 +1,83 @@
+@page "/products"
+@attribute [Authorize]
+@using MediatR
+@using MahamayaTraderERP.Application.Products.Common
+@using MahamayaTraderERP.Application.Products.Queries.SearchProducts
+@inject ISender Sender
+
+<PageTitle>Products</PageTitle>
+
+<div class="d-flex align-center mb-4">
+    <MudText Typo="Typo.h4">Products</MudText>
+    <MudSpacer />
+    <MudTextField @bind-Value="_search" Placeholder="Search name or SKU"
+                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                  Immediate="false" Class="mt-0" Style="max-width:320px"
+                  OnKeyUp="OnSearchKeyUp" />
+</div>
+
+<MudTable T="ProductDto" ServerData="LoadAsync" @ref="_table" Hover="true" Dense="true" Bordered="false">
+    <HeaderContent>
+        <MudTh>SKU</MudTh>
+        <MudTh>Name</MudTh>
+        <MudTh>Category</MudTh>
+        <MudTh>Brand</MudTh>
+        <MudTh Style="text-align:right">Selling Price</MudTh>
+        <MudTh Style="text-align:right">Stock</MudTh>
+        <MudTh>Status</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="SKU">@context.Sku</MudTd>
+        <MudTd DataLabel="Name">@context.Name</MudTd>
+        <MudTd DataLabel="Category">@(context.ProductCategoryName ?? "—")</MudTd>
+        <MudTd DataLabel="Brand">@(context.BrandName ?? "—")</MudTd>
+        <MudTd DataLabel="Selling Price" Style="text-align:right">@context.UnitPrice.ToString("N2")</MudTd>
+        <MudTd DataLabel="Stock" Style="text-align:right">@context.StockQuantity</MudTd>
+        <MudTd DataLabel="Status">
+            <MudChip T="string" Size="Size.Small" Color="@(context.IsActive ? Color.Success : Color.Default)">
+                @(context.IsActive ? "Active" : "Inactive")
+            </MudChip>
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        <div class="d-flex flex-column align-center pa-8">
+            <MudIcon Icon="@Icons.Material.Filled.SearchOff" Size="Size.Large" Class="mb-2" />
+            <MudText>No products match your search.</MudText>
+        </div>
+    </NoRecordsContent>
+    <LoadingContent><MudText>Loading products…</MudText></LoadingContent>
+    <PagerContent><MudTablePager PageSizeOptions="new[] { 10, 25, 50 }" /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<ProductDto> _table = null!;
+    private string? _search;
+
+    private async Task<TableData<ProductDto>> LoadAsync(TableState state, CancellationToken token)
+    {
+        var query = new SearchProductsQuery(
+            SearchTerm: _search,
+            PageNumber: state.Page + 1,
+            PageSize: state.PageSize);
+
+        var result = await Sender.Send(query, token);
+        if (!result.IsSuccess)
+        {
+            return new TableData<ProductDto> { Items = Array.Empty<ProductDto>(), TotalItems = 0 };
+        }
+
+        return new TableData<ProductDto>
+        {
+            Items = result.Value.Items,
+            TotalItems = result.Value.TotalCount
+        };
+    }
+
+    private async Task OnSearchKeyUp(KeyboardEventArgs args)
+    {
+        if (args.Key is "Enter")
+        {
+            await _table.ReloadServerData();
+        }
+    }
+}
