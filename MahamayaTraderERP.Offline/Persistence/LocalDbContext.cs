@@ -51,6 +51,39 @@ public class LocalDbContext : DbContext, IApplicationDbContext
     /// <inheritdoc />
     public DbSet<Brand> Brands => Set<Brand>();
 
+    /// <inheritdoc />
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+
+    /// <inheritdoc />
+    public DbSet<Customer> Customers => Set<Customer>();
+
+    /// <inheritdoc />
+    public DbSet<InventoryTransaction> InventoryTransactions => Set<InventoryTransaction>();
+
+    /// <inheritdoc />
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+
+    /// <inheritdoc />
+    public DbSet<PurchaseOrderLine> PurchaseOrderLines => Set<PurchaseOrderLine>();
+
+    /// <inheritdoc />
+    public DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
+
+    /// <inheritdoc />
+    public DbSet<SalesOrderLine> SalesOrderLines => Set<SalesOrderLine>();
+
+    /// <inheritdoc />
+    public DbSet<ReturnOrder> Returns => Set<ReturnOrder>();
+
+    /// <inheritdoc />
+    public DbSet<ReturnLine> ReturnLines => Set<ReturnLine>();
+
+    /// <inheritdoc />
+    public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
+
+    /// <inheritdoc />
+    public DbSet<Payment> Payments => Set<Payment>();
+
     /// <summary>Gets the queue of locally-made changes awaiting upload.</summary>
     public DbSet<OutboxEntry> Outbox => Set<OutboxEntry>();
 
@@ -93,6 +126,18 @@ public class LocalDbContext : DbContext, IApplicationDbContext
                 .HasForeignKey(p => p.BrandId).OnDelete(DeleteBehavior.SetNull);
             b.HasQueryFilter(p => !p.IsDeleted);
         });
+
+        modelBuilder.Entity<Supplier>().HasQueryFilter(s => !s.IsDeleted);
+        modelBuilder.Entity<Customer>().HasQueryFilter(c => !c.IsDeleted);
+        modelBuilder.Entity<InventoryTransaction>().HasQueryFilter(t => !t.IsDeleted);
+        modelBuilder.Entity<PurchaseOrder>().HasQueryFilter(o => !o.IsDeleted);
+        modelBuilder.Entity<PurchaseOrderLine>().HasQueryFilter(l => !l.IsDeleted);
+        modelBuilder.Entity<SalesOrder>().HasQueryFilter(o => !o.IsDeleted);
+        modelBuilder.Entity<SalesOrderLine>().HasQueryFilter(l => !l.IsDeleted);
+        modelBuilder.Entity<ReturnOrder>().HasQueryFilter(r => !r.IsDeleted);
+        modelBuilder.Entity<ReturnLine>().HasQueryFilter(l => !l.IsDeleted);
+        modelBuilder.Entity<LedgerEntry>().HasQueryFilter(e => !e.IsDeleted);
+        modelBuilder.Entity<Payment>().HasQueryFilter(p => !p.IsDeleted);
 
         // Version is the optimistic-concurrency token on every auditable entity.
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())

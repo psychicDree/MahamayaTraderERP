@@ -43,6 +43,39 @@ public class ApplicationDbContext
     /// <summary>Gets the set of brands.</summary>
     public DbSet<Brand> Brands => Set<Brand>();
 
+    /// <summary>Gets the set of suppliers.</summary>
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+
+    /// <summary>Gets the set of customers.</summary>
+    public DbSet<Customer> Customers => Set<Customer>();
+
+    /// <summary>Gets the inventory movement ledger.</summary>
+    public DbSet<InventoryTransaction> InventoryTransactions => Set<InventoryTransaction>();
+
+    /// <summary>Gets the set of purchase orders.</summary>
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+
+    /// <summary>Gets the set of purchase order lines.</summary>
+    public DbSet<PurchaseOrderLine> PurchaseOrderLines => Set<PurchaseOrderLine>();
+
+    /// <summary>Gets the set of sales orders.</summary>
+    public DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
+
+    /// <summary>Gets the set of sales order lines.</summary>
+    public DbSet<SalesOrderLine> SalesOrderLines => Set<SalesOrderLine>();
+
+    /// <summary>Gets the set of returns (customer and supplier).</summary>
+    public DbSet<ReturnOrder> Returns => Set<ReturnOrder>();
+
+    /// <summary>Gets the set of return lines.</summary>
+    public DbSet<ReturnLine> ReturnLines => Set<ReturnLine>();
+
+    /// <summary>Gets the customer/supplier ledger entries.</summary>
+    public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
+
+    /// <summary>Gets the set of recorded payments.</summary>
+    public DbSet<Payment> Payments => Set<Payment>();
+
     /// <summary>Gets the set of issued refresh tokens.</summary>
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
